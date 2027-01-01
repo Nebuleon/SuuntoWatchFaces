@@ -1,0 +1,49 @@
+{
+  "name": "{{dial_name}}",
+  "version": "1.0",
+  "modificationTime": 1798776343,
+  "author": "Nebuleon",
+  "description": "{{dial_description}}",
+  "type": "watchface",
+  "usage": "watchface",
+  "watchface": {
+    "id": "zwnfdl01",
+    "buildTarget": [
+      { "variant": "Porvoo", "isDefault": false },
+      { "variant": "Rostock", "isDefault": false },
+      { "variant": "Sapporo", "isDefault": false },
+      { "variant": "Tianjin", "isDefault": false },
+      { "variant": "Ulsan", "isDefault": false },
+      { "variant": "Wismar", "isDefault": false },
+      { "variant": "Xiamen", "isDefault": false },
+      { "variant": "Ylivieska", "isDefault": false },
+      { "variant": "Guiyang", "isDefault": false },
+      { "variant": "Guilin", "isDefault": false },
+      { "variant": "Zhuhai", "isDefault": false },
+      { "variant": "Zhanjiang", "isDefault": false }
+    ]
+  },
+  "template": [
+    { "name": "wf.html", "displays": ["n", "o", "q"] },
+    { "name": "wf-lowp-no.html", "displays": ["n", "o"] },
+    { "name": "wf-lowp-q.html", "displays": ["q"] },
+    { "name": "wf-preview.html" }
+  ],
+  "image": [
+    { "name": "pre-n.png", "type": "c64" },
+    { "name": "pre-o.png", "type": "c64" },
+    { "name": "pre-q.png", "type": "c64" }
+  ],
+  "complications": [
+    { "name": "weather", "type": "w6" },
+    { "name": "baro", "type": "w6" },
+    { "name": "wind", "type": "w6" },
+    { "name": "sunevent", "type": "s2" },
+    { "name": "sec-digi", "type": "s2" },
+    { "name": "steps", "type": "w6" },
+    { "name": "resources", "type": "w6" },
+    { "name": "hr", "type": "w6" }
+  ],
+  "capabilityRequirements": ["feat_zappwf_v4"],
+  "defaultTheme": "default"
+}

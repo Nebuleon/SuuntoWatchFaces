@@ -1,0 +1,62 @@
+<!-- WATCH FACE: DATA CIRCLE by Nebuleon Fumika (low-power/AoD: view mode 1)
+     This variant is used for AMOLED displays, which are subject to burn-in.
+     That means as little information as possible should be shown, and that
+     it should move every so often. The watch does that only once a minute.
+     The date, time and status icon need to be synced from the main variant. -->
+<uiView id="wf-lowp" class="t-base" touchEnabled="false" triggerBacklight="false" crownEnabled="false"
+  onLoad="
+    function aodMove(id, eW, eH, tarDis) {
+      // Generate a point on an ellipse.
+      var angle = 2 * Math.PI * Math.random();
+      var p2x = (eW / 2) * Math.cos(angle);
+      var p2y = (eH / 2) * Math.sin(angle);
+    
+      // Calculate the distance from (0, 0) to P2.
+      var dis = Math.sqrt(Math.pow(p2x, 2) + Math.pow(p2y, 2));
+      // Clamp the coordinates to the target distance.
+      if (dis > tarDis) {
+        var factor = tarDis / dis;
+        p2x *= factor;
+        p2y *= factor;
+      }
+    
+      // Move the AoD.
+      setStyle(id, 'left', p2x + 'px');
+      setStyle(id, 'top', p2y + 'px');
+    }
+  "
+  onActivate="
+    /* Move the AoD every minute. */
+    $.subscribe('/Dev/Time/LocalTime/Min', function (t) {
+      aodMove('#aodcontent', 38, 60, 18);
+    });
+  ">
+
+  <!-- Import helper scripts for low-power watch faces. -->
+  <import src="#c-helper-lowp" />
+
+  <div id="aodcontent" style="width: 100%; height: 100%;">
+    <!-- 1: TIME -->
+    <:if test="{SETTING_TIME_24H}"> <!-- 24-hour time -->
+      <!-- CSS class f-num calls up a font whose digits are all the same width. -->
+      <div class="f-d-m f-num" style="left: 25%; width: 50%; top: 39%; text-align: center;">
+        <eval input="/Dev/Time/LocalTime/Min" outputFormat="time HH:mm"/>
+      </div>
+    </:if>
+    <:else> <!-- 12-hour time -->
+      <!-- CSS class f-num calls up a font whose digits are all the same width.
+          That font only has digits and selected characters like ":" but can't
+          show AM/PM, despite what the SuuntoPlus Simulator shows. -->
+      <div class="f-d-m f-num" style="left: 22%; width: 40%; top: 39%; text-align: right;">
+        <eval input="/Dev/Time/LocalTime/Min" outputFormat="time h:mm"/>
+      </div>
+      <div class="f-t-m" style="left: 63%; top: 46%;"> <!-- show the AM/PM indicator -->
+        <eval input="/Dev/Time/LocalTime/Min" outputFormat="time tt" />
+      </div>
+    </:else>
+
+    <!-- 2: STATUS ICON: SYNC, CHARGING, STORM ALARM, DND, ETC. (top middle) -->
+    <:statusIcons style="#positionStyle { top: 30%; left: calc(50% - 50%e); }" />
+  </div>
+
+</uiView>

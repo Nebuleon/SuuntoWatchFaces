@@ -1,0 +1,188 @@
+<!-- WATCH FACE: DATA LINES by Nebuleon Fumika (main: view modes 0 and 3+)
+     Based on templates/New-SuuntoPlus-Watch-Face from the SuuntoPlus editor,
+     v. 1.45.0, but without any of its custom fonts. This watch face displays
+     the time in the normal color and date in the highlight color, as well as
+     8 complications that you can fill with information as you wish. Like the
+     official Suunto Athletics watch face (ID zw5l5701), but... more.
+     
+     This file uses only percentage-based positioning and sizing and *should*
+     be compatible with all watches having displays n, o and q:
+     - n (MIP    240x240): 9 Peak Pro
+     - o (MIP    280x280): Vertical 1
+     - q (AMOLED 466x466): Race 1, S, 2, 3S; Ocean; Nautic S; Vertical 2
+
+     It is also intended to be hyper efficient: it only redraws once a minute
+     unless you keep the seconds or heart rate complications, or if you use a
+     complication that updates when certain events occur. It also reuses font
+     data used elsewhere on the watch. That also makes it tiny once compiled,
+     weighing in at around 24 KB.
+
+     A little note: as of the firmwares released 2026-12-07, the complication
+     editor has trouble with complications after the 5th (index 4) and cannot
+     scroll down to them with the buttons, only edit them with taps. As it so
+     happens, the official Athletics watch face, the one with the most in the
+     catalogue as of 2026-12-07, has 5 complications and avoids this problem.
+
+     Data Lines looks as follows on a watch: (0-7 are the complications)
+                        *** ### ### ***
+                    *##                 ##*
+                *##                         ##*
+              *##  0000000000000                ####*#
+            *##                                   ##* #
+          *##  1111111111111              (TIMER)   ###
+        *##                                         ##*
+        *##  2222222222222                            ##*
+      *##                  STATUS                     ####
+      *##    33          TIME (+A/P)            44    ## #*
+      *##  333333                             444444  ## #*
+      *##    33             DATE                44    ## #*
+      *##                                             ####
+        *##  5555555555555                            ##*
+        *##                                         ##*
+          *##  6666666666666              BATTERY   ###
+            *##                                   ##* #
+              *#  7777777777777                 ####*#
+                *##                         ##*
+                    *##                 ##*
+                        *** ### ### ***
+     (the circle is based on Bryon DeLaBarre's "Chinese Face",
+      <https://ascii.co.uk/art/circle>)
+
+     Unlike watch faces like Athletics, this one doesn't replace complication
+     index 0 with the running countdown timer or stopwatch; it shows the data
+     in a new complication near the top right, in a straight line up from the
+     battery graph that comes from cc-s2-battery-g.
+
+     Tested on Race 3S and Vertical 2. -->
+<uiView id="wf" class="t-base css-cc" style="performance: high; postpone-rendering: true;"
+  onLoad="
+    function custComp(ccIdx) {
+      $.get('/Settings/Watchface/Current', function(v) {
+        var ccType = v.complications.arrayData[ccIdx].type; // obtain the complication type
+        setVariable('CCIDX', ccIdx);
+        open('cwf-cc-' + ccType.toString());
+      });
+    }
+  ">
+
+  <!-- Import helper scripts and onActivate/onDeactivate. -->
+  <import src="#c-helper" />
+
+  <!-- 1: TIME -->
+  <:if test="{SETTING_TIME_24H}"> <!-- 24-hour time -->
+    <!-- CSS class f-num calls up a font whose digits are all the same width. -->
+    <div class="f-d-m f-num" style="left: 25%; width: 50%; top: 39%; text-align: center;">
+      <eval input="/Dev/Time/LocalTime/Min" outputFormat="time HH:mm"/>
+    </div>
+  </:if>
+  <:else> <!-- 12-hour time -->
+    <!-- CSS class f-num calls up a font whose digits are all the same width.
+         That font only has digits and selected characters like ":" but can't
+         show AM/PM, despite what the SuuntoPlus Simulator shows. -->
+    <div class="f-d-m f-num" style="left: 22%; width: 40%; top: 39%; text-align: right;">
+      <eval input="/Dev/Time/LocalTime/Min" outputFormat="time h:mm"/>
+    </div>
+    <div class="f-t-m" style="left: 63%; top: 46%;"> <!-- show the AM/PM indicator -->
+      <eval input="/Dev/Time/LocalTime/Min" outputFormat="time tt" />
+    </div>
+  </:else>
+
+  <!-- 2: DATE -->
+  <div class="f-t-m t-color" style="left: 25%; width: 50%; top: 53%; text-align: center;">
+    <!-- Taken from html/ui2/cc-w6-date2.html. I'm not sure why some languages
+         show "month day" when they are more correctly written as "day month". -->
+    <:if test="( {APP_LANGUAGE_ID} == 19 )">
+      <eval input="/Dev/Time/LocalTime/Min" outputFormat="time MMM d ddd" />
+    </:if>
+    <:else>
+      <eval input="/Dev/Time/LocalTime/Min" outputFormat="time ddd MMM d" />
+    </:else>
+  </div>
+
+  <!-- 3a: COMPLICATIONS ON THE MAIN WATCH FACE -->
+  <!-- 0 (w6, top row 1) -->
+  <div class="cc-w6" style="top: 7%; left: 25%;">
+    <import src="{@WF_COMPL 0}" />
+  </div>
+
+  <!-- 1 (w6, top row 2) -->
+  <div class="cc-w6" style="top: 17%; left: 13%;">
+    <import src="{@WF_COMPL 1}" />
+  </div>
+
+  <!-- 2 (w6, top row 3) -->
+  <div class="cc-w6" style="top: 27%; left: 6%;">
+    <import src="{@WF_COMPL 2}" />
+  </div>
+
+  <!-- 3 (s2, middle, left) -->
+  <div class="cc-s2" style="top: calc(50% - 50%e); left: 0%;">
+    <import src="{@WF_COMPL 3}" />
+  </div>
+
+  <!-- 4 (s2, middle, right) -->
+  <div class="cc-s2" style="top: calc(50% - 50%e); left: calc(100% - 100%e);">
+    <import src="{@WF_COMPL 4}" />
+  </div>
+
+  <!-- 5 (w6, bottom row 1) -->
+  <div class="cc-w6" style="top: calc(73% - 100%e); left: 6%;">
+    <import src="{@WF_COMPL 5}" />
+  </div>
+
+  <!-- 6 (w6, bottom row 2) -->
+  <div class="cc-w6" style="top: calc(83% - 100%e); left: 13%;">
+    <import src="{@WF_COMPL 6}" />
+  </div>
+
+  <!-- 7 (w6, bottom row 3) -->
+  <div class="cc-w6" style="top: calc(93% - 100%e); left: 25%;">
+    <import src="{@WF_COMPL 7}" />
+  </div>
+
+  <!-- 3b: COMPLICATIONS IN THE CUSTOMIZATION MENU -->
+  <:if test="{?viewMode}+0 == 3">
+    <!-- Highlights around active and inactive complications.
+         cc-0 through cc-7 are the index, used by the buttons to scroll up or
+         down. The type in cwf-cc-TYPE-hl.png needs to match the complication
+         type, and the top and left declarations must match those used in 3a. -->
+    <img id="cc-0" src="cwf-cc-w6-hl.png" style="top: 7%; left: 25%;" />
+    <img id="cc-1" src="cwf-cc-w6-hl.png" style="top: 17%; left: 13%;" />
+    <img id="cc-2" src="cwf-cc-w6-hl.png" style="top: 27%; left: 6%;" />
+    <img id="cc-3" src="cwf-cc-s2-hl.png" style="top: calc(50% - 50%e); left: 0%;"/>
+    <img id="cc-4" src="cwf-cc-s2-hl.png" style="top: calc(50% - 50%e); left: calc(100% - 100%e);"/>
+    <img id="cc-5" src="cwf-cc-w6-hl.png" style="top: calc(73% - 100%e); left: 6%;" />
+    <img id="cc-6" src="cwf-cc-w6-hl.png" style="top: calc(83% - 100%e); left: 13%;" />
+    <img id="cc-7" src="cwf-cc-w6-hl.png" style="top: calc(93% - 100%e); left: 25%;" />
+    <!-- Tappable complication customization. The type in the class attribute
+         cc-TYPE needs to match the complication type, and the top and left
+         declarations must match those used in 3a. -->
+    <div class="cc-w6" onTap="custComp(0);" style="top: 7%; left: 25%;"></div>
+    <div class="cc-w6" onTap="custComp(1);" style="top: 17%; left: 13%;"></div>
+    <div class="cc-w6" onTap="custComp(2);" style="top: 27%; left: 6%;"></div>
+    <div class="cc-s2" onTap="custComp(3);" style="top: calc(50% - 50%e); left: 0%;"></div>
+    <div class="cc-s2" onTap="custComp(4);" style="top: calc(50% - 50%e); left: calc(100% - 100%e);"></div>
+    <div class="cc-w6" onTap="custComp(5);" style="top: calc(73% - 100%e); left: 6%;"></div>
+    <div class="cc-w6" onTap="custComp(6);" style="top: calc(83% - 100%e); left: 13%;"></div>
+    <div class="cc-w6" onTap="custComp(7);" style="top: calc(93% - 100%e); left: 25%;"></div>
+  </:if>
+
+  <!-- 4: TIMER AND STOPWATCH COMPLICATION (if running)
+       Must be after (in the HTML) and above (in the drawing order) the
+       customizable complication that it replaces, if it replaces one.
+       (This one doesn't.) -->
+  <div id="tmr-container" class="cc-s2" style="top: 11%; left: calc(89% - 100%e);">
+    <import src="#cc-s2-tmr" />
+  </div>
+
+  <!-- 5: BATTERY INDICATOR -->
+  <div class="cc-s2" style="top: calc(89% - 100%e); left: calc(89% - 100%e);">
+    <import src="#cc-s2-battery-g" />
+  </div>
+
+  <!-- 6: STATUS ICON: SYNC, CHARGING, STORM ALARM, DND, ETC. (top middle) -->
+  <:statusIcons style="#positionStyle { top: 30%; left: calc(50% - 50%e); }" />
+
+  <!-- 7: CIRCULAR SCREEN MASK -->
+  <img src="fullscreen-mask.png" id="circ-mask" class="c-black" style="visibility: hidden;" />
+</uiView>

@@ -1,0 +1,14 @@
+<!-- WATCH FACE: DATA LINES by Nebuleon Fumika (preview: view mode 2)
+     Because CSS "transform: scale()" is not supported, this variant shows an
+     image of the watch captured from the SuuntoPlus Simulator on display "q"
+     as the base. If the main watch face is changed, this needs to be updated
+     too. -->
+<uiView id="wf-preview" importCss="{zapp_wf_theme}" style="performance: high; postpone-rendering: true;">
+  <:if test="('{{DISPLAY_ID}}' == 'q')">
+    <img src="pre-q.png" class="p-m predark" />
+  </:if>
+  <:else>
+    <img src="pre-{{DISPLAY_ID}}.png" class="p-m predark" />
+  </:else>
+  <img src="cl-frame.png" class="p-m c-grey" />
+</uiView>
