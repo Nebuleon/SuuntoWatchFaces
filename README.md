@@ -24,8 +24,12 @@ A watch face with 8 complications, all circles around the time, date and status 
 
 This watch face is written to be efficient and only update the time once a minute, as well as each complication (including seconds, if you choose to use it) individually whenever its data changes.
 
+![Data Circle watch face preview](/Data%20Circle/orig-pre-q.png)
+
 # Data Lines
 
 A watch face with 8 complications, of which 6 are lines of text and 2 are circles, in a crescent on the left, with the time, date and status icon in the middle. The battery meter is a circle in the lower-right area, and any running stopwatch or countdown timer goes into the upper-right area.
 
 This watch face is written to be efficient and only update the time once a minute, as well as each complication (including seconds, if you choose to use it) individually whenever its data changes.
+
+![Data Lines watch face preview](/Data%20Lines/orig-pre-q.png)
